@@ -1,27 +1,36 @@
 {
   "expo": {
-    "name": "kamusrejang",
+    "name": "Kamus Bahasa Rejang",
     "slug": "kamusrejang",
-    "version": "1.0.0",
+    "userInterfaceStyle": "light",
+    "version": "3.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "kamusrejang",
-    "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/icon.ico",
+      "infoPlist": {
+        "NSSpeechRecognitionUsageDescription": "Allow $(PRODUCT_NAME) to use speech recognition.",
+        "NSMicrophoneUsageDescription": "Allow $(PRODUCT_NAME) to use the microphone."
+      }
     },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "foregroundImage": "./assets/images/icon.png"
       },
-      "predictiveBackGestureEnabled": false
+      "softwareKeyboardLayoutMode": "resize",
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA"
+      ],
+      "package": "org.kamusbahasarejang.kamusbahasarejang",
+      "versionCode": 900014
     },
     "web": {
       "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/icon.png"
     },
     "plugins": [
       "expo-router",
@@ -29,14 +38,38 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/icon.png",
           "imageWidth": 76
+        }
+      ],
+      "expo-dev-client",
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Kamus Rejang Kito membutuhkan akses kamera untuk memindai tulisan."
+        }
+      ],
+      [
+        "expo-ocr-kit",
+        {
+          "cameraPermission": "Kamus Rejang Kito membutuhkan akses kamera untuk memindai tulisan."
         }
       ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "868698f0-3c8f-4849-b3d8-e9aee6aaf477"
+      }
     }
   }
 }
