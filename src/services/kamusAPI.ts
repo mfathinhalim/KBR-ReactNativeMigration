@@ -13,7 +13,7 @@ export async function translateText(
   const mode = isReverse ? "rejang" : language;
 
   // Auto Detect tidak cocok sebagai bahasa tujuan.
-  const targetLanguage = language === "auto" ? "id" : language;
+  const targetLanguage = language;
 
   const params = new URLSearchParams({
     word: text.trim(),

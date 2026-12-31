@@ -33,7 +33,6 @@ const COLORS = {
 };
 
 const languages = [
-  { code: "auto", label: "Auto Detect", flag: "🌐", locale: "id-ID" },
   { code: "id", label: "Indonesia", flag: "🇮🇩", locale: "id-ID" },
   { code: "en", label: "English (US)", flag: "🇺🇸", locale: "en-US" },
   { code: "fr", label: "Français", flag: "🇫🇷", locale: "fr-FR" },

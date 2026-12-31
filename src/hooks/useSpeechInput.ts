@@ -1,7 +1,3 @@
-import {
-  ExpoSpeechRecognitionModule,
-  useSpeechRecognitionEvent,
-} from "expo-speech-recognition";
 import { useCallback, useState } from "react";
 import { Alert, Platform } from "react-native";
 
@@ -10,39 +6,6 @@ export function useSpeechInput(
   locale: string,
 ) {
   const [isListening, setIsListening] = useState(false);
-
-  useSpeechRecognitionEvent("start", () => {
-    setIsListening(true);
-  });
-
-  useSpeechRecognitionEvent("end", () => {
-    setIsListening(false);
-  });
-
-  useSpeechRecognitionEvent("result", (event) => {
-    const transcript = event.results
-      .map((result) => result.transcript)
-      .join("");
-
-    onResult(transcript);
-  });
-
-  useSpeechRecognitionEvent("error", (event) => {
-    setIsListening(false);
-
-    if (event.error === "not-allowed") {
-      Alert.alert(
-        "Izin mikrofon diperlukan",
-        "Izinkan akses mikrofon untuk menggunakan input suara.",
-      );
-      return;
-    }
-
-    Alert.alert(
-      "Speech Recognition",
-      event.message || "Terjadi kesalahan saat mengenali suara.",
-    );
-  });
 
   const startListening = useCallback(async () => {
     if (Platform.OS === "web") {
@@ -77,36 +40,43 @@ export function useSpeechInput(
         onResult(transcript);
       };
 
-      recognition.onerror = () => setIsListening(false);
+      recognition.onerror = () => {
+        setIsListening(false);
+        Alert.alert("Microphone", "Terjadi masalah pada mic.");
+      };
 
       try {
         recognition.start();
       } catch {
         setIsListening(false);
-        Alert.alert("Microphone", "Tidak dapat memulai input suara.");
+        Alert.alert("Microphone", "Terjadi masalah pada mic.");
       }
 
       return;
     }
 
     try {
+      // Dynamic import agar kegagalan native module
+      // dapat ditangkap oleh try-catch.
+      const { ExpoSpeechRecognitionModule } =
+        await import("expo-speech-recognition");
+
       const permission =
         await ExpoSpeechRecognitionModule.requestPermissionsAsync();
 
       if (!permission.granted) {
         Alert.alert(
           "Izin mikrofon diperlukan",
-          "Izinkan akses mikrofon dan speech recognition.",
+          "Izinkan akses mikrofon untuk menggunakan input suara.",
         );
         return;
       }
+
       const available = await ExpoSpeechRecognitionModule.getSupportedLocales({
         androidRecognitionServicePackage: undefined,
       });
 
-      const supported = available.locales.includes(locale);
-
-      if (!supported) {
+      if (!available.locales.includes(locale)) {
         Alert.alert(
           "Bahasa tidak tersedia",
           `Speech recognition belum menyediakan bahasa ${locale} pada perangkat ini.`,
@@ -119,22 +89,28 @@ export function useSpeechInput(
         interimResults: true,
         continuous: false,
       });
-    } catch {
+    } catch (error) {
+      console.warn("Speech Recognition Error:", error);
+
       setIsListening(false);
 
-      Alert.alert(
-        "Speech Recognition",
-        "Tidak dapat memulai pengenalan suara.",
-      );
+      Alert.alert("Microphone", "Terjadi masalah pada mic.");
     }
   }, [locale, onResult]);
 
-  const stopListening = useCallback(() => {
-    if (Platform.OS !== "web") {
-      ExpoSpeechRecognitionModule.stop();
-    }
-
+  const stopListening = useCallback(async () => {
     setIsListening(false);
+
+    if (Platform.OS === "web") return;
+
+    try {
+      const { ExpoSpeechRecognitionModule } =
+        await import("expo-speech-recognition");
+
+      ExpoSpeechRecognitionModule.stop();
+    } catch (error) {
+      console.warn("Speech Recognition Stop Error:", error);
+    }
   }, []);
 
   return {
